@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi juego</title>
+  <style>
+    body { display: grid; place-items: center; align-content: center; gap: 24px;
+           min-height: 100vh; margin: 0; background: #088080;
+           color: white; font: 22px sans-serif; text-align: center; }
+    .mesa { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .carta { width: 100px; height: 140px; border: none; border-radius: 16px;
+             background: white; color: black; font: bold 40px sans-serif; }
+  </style>
+</head>
+<body>
+  <p id="mensaje">Toca la carta más baja</p>
+  <div class="mesa" id="mesa"></div>
+
+<script>
+  let cuantas = 1;      // cartas de la ronda actual
+  let pendientes = [];    // cartas que faltan por lanzar
+  let bloqueado = false;  // evita toques mientras se reinicia
+
+  // Reparte cartas nuevas, sin repetir
+  function repartir() {
+    pendientes = [];
+    bloqueado = false;
+    document.getElementById("mesa").innerHTML = "";
+    document.getElementById("mensaje").textContent = "Toca la carta más baja";
+
+    while (pendientes.length < cuantas) {
+      const numero = Math.floor(Math.random() * 100) + 1;
+      if (!pendientes.includes(numero)) {
+        pendientes.push(numero);
+        crearCarta(numero);
+      }
+    }
+  }
+
+  // Crea en pantalla un botón con forma de carta
+  function crearCarta(numero) {
+    const carta = document.createElement("button");
+    carta.className = "carta";
+    carta.textContent = numero;
+    carta.onclick = function () { lanzar(numero, carta); };
+    document.getElementById("mesa").appendChild(carta);
+  }
+
+  // Comprueba si la carta tocada es la más baja de las que quedan
+  function lanzar(numero, carta) {
+    if (bloqueado) return;
+    const mensaje = document.getElementById("mensaje");
+    const masBaja = Math.min(...pendientes);
+
+    if (numero === masBaja) {
+      pendientes.splice(pendientes.indexOf(numero), 1);
+      carta.remove();
+      mensaje.textContent = "¡Bien!";
+
+      if (pendientes.length === 0) {
+        bloqueado = true;
+        mensaje.textContent = "¡Ronda superada!";
+        cuantas = cuantas++;
+        setTimeout(repartir, 2000);
+      }
+    } else {
+      bloqueado = true;
+      mensaje.textContent = "Mal: antes iba el " + masBaja;
+      cuantas = 1;
+      setTimeout(repartir, 2000);
+    }
+  }
+
+  repartir();  // empieza la partida al abrir la página
+</script>
+</body>
+</html>
